@@ -1,45 +1,16 @@
 import type { MetadataRoute } from "next";
 import { clientEnv } from "@/env/client";
-import { mockLessons } from "@/lib/data/mock-courses";
+import { curriculumCourses } from "@/lib/data/curriculum";
 
-/**
- * sitemap covers landing page + free published lessons
- * for lessons:
- * - text: include attached images (if any)
- * - video: include full video metadata (thumbnail, duration, playback URL, stripped description etc.)
- */
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = new URL(clientEnv.NEXT_PUBLIC_APP_URL);
-  const origin = siteUrl.origin;
-
-  const lessonEntries: MetadataRoute.Sitemap = [];
-
-  for (const lesson of mockLessons) {
-    const courseSlug =
-      typeof lesson.course === "string" ? null : lesson.course?.slug;
-
-    if (!courseSlug || !lesson.slug) {
-      continue;
-    }
-
-    const url = `${origin}/course/${courseSlug}/${lesson.slug}`;
-
-    lessonEntries.push({
-      url,
-      lastModified: lesson.updatedAt,
-    });
-  }
+export default function sitemap(): MetadataRoute.Sitemap {
+  const { origin } = new URL(clientEnv.NEXT_PUBLIC_APP_URL);
 
   return [
-    {
-      url: origin,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    ...lessonEntries.map((entry) => ({
-      ...entry,
+    { url: origin, changeFrequency: "weekly", priority: 1 },
+    { url: `${origin}/courses`, changeFrequency: "weekly", priority: 0.8 },
+    ...curriculumCourses.map((course) => ({
+      url: `${origin}/course/${course.slug}`,
+      lastModified: course.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
@@ -47,5 +18,4 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 }
 
 export const dynamic = "force-static";
-
-export const revalidate = 604800; // 1 week
+export const revalidate = 604800;

@@ -58,8 +58,16 @@ export type SceneAnnotation = {
 
 export type Scene = {
   diagram?: {
+    legend?: string;
     nodes: { id: string; label: string; x: number; y: number }[];
-    edges: { id: string; from: string; to: string; label: string; kind: "real" | "money"; lane: number }[];
+    edges: {
+      id: string;
+      from: string;
+      to: string;
+      label: string;
+      kind: "real" | "money";
+      lane: number;
+    }[];
   };
   caption?: string;
   xLabel: string;
@@ -122,7 +130,7 @@ export type ComputedGraph = {
 
 export type GraphDefinition = {
   id: string;
-  course: GraphCourse;
+  course?: GraphCourse;
   category: string;
   title: string;
   description: string;

@@ -1,16 +1,13 @@
-import { GraphLab } from "@/components/graphs/graph-lab";
-import { defaultGraphId } from "@/lib/graphs";
+import { GraphDiscovery } from "@/components/graphs/graph-discovery";
 import { buildPublicMetadata } from "@/lib/seo";
 
 export const metadata = buildPublicMetadata({
   title: "Interactive Graphs",
   description:
-    "An interactive library of every major AP Microeconomics and AP Macroeconomics graph — shift curves, adjust policy, and watch equilibrium move.",
+    "Explore interactive models for AP, IB, and Cambridge economics. Shift curves, adjust policy, and see how outcomes change.",
   path: "/graphs",
 });
 
 export default function GraphsPage() {
-  return (
-    <GraphLab initialGraphId={defaultGraphId} />
-  );
+  return <GraphDiscovery />;
 }

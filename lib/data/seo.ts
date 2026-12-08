@@ -1,6 +1,9 @@
 import "server-only";
 
-import { getMockCourse, getMockLesson } from "@/lib/data/mock-courses";
+import {
+  getCurriculumLesson,
+  getCurriculumPathway,
+} from "@/lib/data/curriculum";
 import type { Course, Poster } from "@/types/payload-types";
 
 type CourseSeoData = {
@@ -33,16 +36,16 @@ function normalizeCourseSeoData(course: Course | null | undefined) {
 }
 
 export async function getCourseSeoData(courseSlug: string) {
-  return normalizeCourseSeoData(getMockCourse(courseSlug));
+  return normalizeCourseSeoData(getCurriculumPathway(courseSlug)?.course);
 }
 
 export async function getLessonSeoData(courseSlug: string, lessonSlug: string) {
-  const lesson = getMockLesson(courseSlug, lessonSlug);
+  const lesson = getCurriculumLesson(courseSlug, lessonSlug);
   if (!lesson?.id || !lesson.slug || !lesson.title) return null;
 
   const course =
     typeof lesson.course === "string"
-      ? normalizeCourseSeoData(getMockCourse(courseSlug))
+      ? normalizeCourseSeoData(getCurriculumPathway(courseSlug)?.course)
       : normalizeCourseSeoData(lesson.course);
 
   if (!course) return null;

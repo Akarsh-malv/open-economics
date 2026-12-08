@@ -3876,14 +3876,3 @@ export const microGraphDefinitions: GraphDefinition[] = [
   worldPriceDefinition("imports"),
   worldPriceDefinition("exports"),
 ];
-
-export const microCategories = [
-  "Basic Economic Concepts",
-  "Supply, Demand, and Elasticity",
-  "Government Intervention",
-  "Market Failure",
-  "Production and Costs",
-  "Market Structures",
-  "Factor Markets",
-  "International Trade",
-];

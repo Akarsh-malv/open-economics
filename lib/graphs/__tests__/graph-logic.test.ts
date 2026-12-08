@@ -16,6 +16,7 @@ const sweepOverrides: Record<string, ControlValues> = {
   "consumer-producer-surplus": { atEq: false },
   "recessionary-gap": { response: "fiscal" },
   "inflationary-gap": { response: "fiscal" },
+  "development-poverty-cycle": { policy: "investment" },
 };
 
 function baseValues(definition: GraphDefinition): ControlValues {
@@ -38,6 +39,7 @@ function fingerprint(
 
 function expectSceneBounded(scene: Scene, label: string) {
   const eps = 1e-6;
+  const yMin = scene.yMin ?? 0;
   for (const curve of scene.curves) {
     for (const point of curve.points) {
       expect(
@@ -50,18 +52,18 @@ function expectSceneBounded(scene: Scene, label: string) {
     expect(
       point.x >= -eps &&
         point.x <= scene.xMax + eps &&
-        point.y >= -eps &&
+        point.y >= yMin - eps &&
         point.y <= scene.yMax + eps,
-      `${label}: point "${point.id}" (${point.x}, ${point.y}) is outside the plot [0..${scene.xMax}] x [0..${scene.yMax}]`,
+      `${label}: point "${point.id}" (${point.x}, ${point.y}) is outside the plot [0..${scene.xMax}] x [${yMin}..${scene.yMax}]`,
     ).toBe(true);
   }
   for (const guide of scene.guides ?? []) {
     expect(
       guide.x >= -eps &&
         guide.x <= scene.xMax + eps &&
-        guide.y >= -eps &&
+        guide.y >= yMin - eps &&
         guide.y <= scene.yMax + eps,
-      `${label}: guide "${guide.id}" (${guide.x}, ${guide.y}) is outside the plot [0..${scene.xMax}] x [0..${scene.yMax}]`,
+      `${label}: guide "${guide.id}" (${guide.x}, ${guide.y}) is outside the plot [0..${scene.xMax}] x [${yMin}..${scene.yMax}]`,
     ).toBe(true);
   }
 }
@@ -371,5 +373,63 @@ describe("bond prices", () => {
     expect(readout(definition, { rate: 12, coupon: 6 }, "Bond price")).toBe(
       "50",
     );
+  });
+});
+
+describe("new graph models", () => {
+  it("distinguishes normal, inferior, and Giffen effects at the same price", () => {
+    const graph = mustGet("income-and-substitution-effects");
+    const effect = (good: string, label: string) =>
+      Number(readout(graph, { good, price: 1.5 }, label));
+    expect(effect("normal", "Income effect on X (B to C)")).toBeLessThan(0);
+    expect(effect("inferior", "Income effect on X (B to C)")).toBeGreaterThan(
+      0,
+    );
+    expect(effect("inferior", "Total change in X (A to C)")).toBeLessThan(0);
+    expect(effect("giffen", "Substitution effect on X (A to B)")).toBeLessThan(
+      0,
+    );
+    expect(effect("giffen", "Total change in X (A to C)")).toBeGreaterThan(0);
+  });
+
+  it("clears a buffer-stock market when government sales displace all production", () => {
+    const graph = mustGet("buffer-stock-schemes");
+    const values = {
+      ...defaultControlValues(graph),
+      shock: 45,
+      ceiling: 52,
+      inventory: 100,
+    };
+    expect(readout(graph, values, "Price after intervention")).toBe("52");
+    expect(readout(graph, values, "Government sales")).toBe("63.3");
+    expect(
+      graph
+        .compute?.(values)
+        .scenes[0].points?.find((point) => point.id === "made")?.x,
+    ).toBe(0);
+  });
+
+  it("shows horizontal factor supply and zero rent with perfectly elastic supply", () => {
+    const graph = mustGet("economic-rent-and-transfer-earnings");
+    const values = { ...defaultControlValues(graph), slope: 0 };
+    const supply = graph
+      .compute?.(values)
+      .scenes[0].curves.find((curve) => curve.id === "supply");
+    expect(supply?.points.map((point) => point.y)).toEqual([15, 15]);
+    expect(readout(graph, values, "Economic rent")).toBe("0");
+  });
+
+  it("reaches a Gini of zero with full redistribution", () => {
+    const graph = mustGet("lorenz-curve-and-gini-coefficient");
+    const values = { ...defaultControlValues(graph), redistribution: 100 };
+    expect(Number(readout(graph, values, "Gini before"))).toBeGreaterThan(0);
+    expect(readout(graph, values, "Gini after")).toBe("0.000");
+  });
+
+  it("counts tariff revenue and reports a loss in the diversion scenario", () => {
+    const graph = mustGet("trade-creation-and-trade-diversion");
+    const values = { outside: 30, partner: 42, tariff: 20 };
+    expect(readout(graph, values, "Imports diverted")).toBe("30");
+    expect(readout(graph, values, "National welfare change")).toBe("-296");
   });
 });

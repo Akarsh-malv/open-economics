@@ -2076,14 +2076,3 @@ export const macroGraphDefinitions: GraphDefinition[] = [
   balanceOfPaymentsDefinition,
   lfForexLinkDefinition,
 ];
-
-export const macroCategories = [
-  "Economic Indicators",
-  "Aggregate Demand and Aggregate Supply",
-  "Fiscal Policy",
-  "Monetary Policy",
-  "Financial Markets",
-  "Long-Run Growth",
-  "Inflation and Unemployment",
-  "International Economics",
-];

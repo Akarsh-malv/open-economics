@@ -1,23 +1,20 @@
 import "server-only";
 
-import {
-  getMockCourse,
-  mockCourses,
-} from "@/lib/data/mock-courses";
+import { curriculumCourses, getCurriculumPathway } from "@/lib/data/curriculum";
 
 export async function getCourses() {
-  return mockCourses;
+  return curriculumCourses;
 }
 
 export async function getCoursesByIds(ids: string[]) {
   const idSet = new Set(ids);
-  return mockCourses.filter((course) => idSet.has(course.id));
+  return curriculumCourses.filter((course) => idSet.has(course.id));
 }
 
 export async function getOwnedCourseIds(_userId?: string) {
-  return mockCourses.map((course) => course.id);
+  return curriculumCourses.map((course) => course.id);
 }
 
 export async function getCourseBySlug(courseSlug: string) {
-  return getMockCourse(courseSlug);
+  return getCurriculumPathway(courseSlug)?.course ?? null;
 }

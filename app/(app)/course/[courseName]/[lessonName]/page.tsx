@@ -1,46 +1,59 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SiteShell } from "@/components/redesign/site-shell";
-import { getMockLesson, mockLessons } from "@/lib/data/mock-courses";
+import {
+  getCurriculumLesson,
+  getCurriculumPathway,
+} from "@/lib/data/curriculum";
+import { getCurriculumLessonContent } from "@/lib/data/curriculum-content";
+import { formatReadingTime } from "@/lib/format";
 import { buildNoIndexMetadata } from "@/lib/seo";
+import { LessonNavigation } from "./_components/lesson-navigation";
+import { TextLesson } from "./_components/lessons/text-lesson";
 
 export const revalidate = 3600;
 
-export async function generateStaticParams() {
-  return mockLessons.map((lesson) => ({
-    courseName:
-      typeof lesson.course === "string" ? "" : lesson.course?.slug || "",
-    lessonName: lesson.slug,
-  }));
+// Generate lesson pages as they are requested. The same source can appear
+// in several course pathways under different titles.
+export function generateStaticParams() {
+  return [];
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+type Args = {
+  params: Promise<{ courseName: string; lessonName: string }>;
+};
+
+export async function generateMetadata({ params }: Args): Promise<Metadata> {
+  const { courseName, lessonName } = await params;
+  const lesson = getCurriculumLesson(courseName, lessonName);
   return buildNoIndexMetadata({
-    title: "Lessons under maintenance · OEP Learn",
-    description: "OEP Learn lessons are being prepared for launch.",
+    title: lesson ? `${lesson.title} · OEP Learn` : "Lesson Not Found",
+    description: lesson
+      ? `Read ${lesson.title} on OEP Learn.`
+      : "This lesson is unavailable.",
   });
 }
 
-export default async function LessonPage({
-  params,
-}: {
-  params: Promise<{ courseName: string; lessonName: string }>;
-}) {
+export default async function LessonPage({ params }: Args) {
   const { courseName, lessonName } = await params;
-  const lesson = getMockLesson(courseName, lessonName);
-
-  if (!lesson) notFound();
+  const pathway = getCurriculumPathway(courseName);
+  const lesson = getCurriculumLesson(courseName, lessonName);
+  if (!pathway || !lesson) notFound();
 
   return (
-    <SiteShell>
-      <div className="academy-content">
-        <div className="eyebrow">OEP LEARN · LESSON</div>
-        <h1>{lesson.title}</h1>
-        <div className="panel a-section">
-          <h2>Under maintenance</h2>
-          <p>This lesson is being prepared for launch.</p>
-        </div>
-      </div>
-    </SiteShell>
+    <article className="academy-content">
+      <Link href={`/course/${courseName}`} className="text-link">
+        {pathway.course.title}
+      </Link>
+      <h1>{lesson.title}</h1>
+      <p>{formatReadingTime(lesson.readingTimeSeconds ?? 0)}</p>
+      <TextLesson
+        lesson={{
+          ...lesson,
+          content: getCurriculumLessonContent(lesson.source),
+        }}
+      />
+      <LessonNavigation currentSlug={lesson.slug} />
+    </article>
   );
 }
