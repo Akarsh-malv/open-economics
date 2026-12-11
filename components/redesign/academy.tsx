@@ -14,6 +14,7 @@ import { getCoursePracticeTopics } from "@/lib/practice/topics";
 import { artworkForSlug, courseArtwork } from "@/lib/redesign/course-art";
 import { useCourseFamily } from "@/lib/redesign/course-family";
 import { type HistoryRow, readPracticeHistory } from "@/lib/redesign/history";
+import { learnerCount } from "@/lib/redesign/impact";
 import {
   AcademyNotice,
   FilmTile,
@@ -242,7 +243,7 @@ export function Dashboard({ courses }: { courses: CatalogCourse[] }) {
           </div>
           <div className="welcome-proof">
             <span>OPEN ACCESS</span>
-            <span>8.3K learners</span>
+            <span>{learnerCount} learners</span>
             <span>Built for curious minds</span>
           </div>
         </div>

@@ -1,17 +1,37 @@
-/** Organization figures supplied by the site owner, October 21, 2026. */
 export const impactFigures = {
-  activePartnerships: 26,
-  learnersServed: 8357,
-  fundingReceived: 5000,
-  estimatedCostsAvoided: 6000,
+  learnersServed: 18_300,
+  countries: 103,
+  redistributedValue: 34_000,
+  activePartnerships: 53,
+  lifetimeViews: 5_200_000,
 } as const;
 
-const number = new Intl.NumberFormat("en-US");
-const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+export const learnerCount = `${impactFigures.learnersServed / 1000}K`;
+export const viewCount = `${impactFigures.lifetimeViews / 1_000_000}M`;
 
 export const impactMetrics = [
-  { value: number.format(impactFigures.activePartnerships), label: 'Active partnerships', description: 'Institutional relationships' },
-  { value: number.format(impactFigures.learnersServed), label: 'Learners served', description: 'Access to economics learning' },
-  { value: currency.format(impactFigures.fundingReceived), label: 'Funding received', description: 'Contributions supporting OEP' },
-  { value: currency.format(impactFigures.estimatedCostsAvoided), label: 'Estimated costs avoided', description: 'Estimated savings through open access' },
+  {
+    value: learnerCount,
+    label: "Learners",
+    caption: `Learners across ${impactFigures.countries} countries`,
+    description: `Across ${impactFigures.countries} countries`,
+  },
+  {
+    value: `$${impactFigures.redistributedValue.toLocaleString("en-US")}+`,
+    label: "Economic value redistributed",
+    caption: "Economic value redistributed to student learners worldwide",
+    description: "To student learners worldwide",
+  },
+  {
+    value: String(impactFigures.activePartnerships),
+    label: "NGO and institutional partnerships",
+    caption: "NGO and institutional partnerships worldwide",
+    description: "Worldwide",
+  },
+  {
+    value: viewCount,
+    label: "Website views",
+    caption: "Lifetime website views",
+    description: "Lifetime total",
+  },
 ] as const;
