@@ -405,22 +405,6 @@ export function Discovery() {
   );
 }
 export function LearningTools({ section }: { section: string }) {
-  const [flipped, setFlipped] = useState(false);
-  const [card, setCard] = useState(0);
-  const cards = [
-    [
-      "Opportunity cost",
-      "The value of the next-best alternative forgone when a choice is made.",
-    ],
-    [
-      "Demand",
-      "The quantities consumers are willing and able to buy at different prices, other things equal.",
-    ],
-    [
-      "Equilibrium",
-      "A price at which quantity demanded equals quantity supplied.",
-    ],
-  ];
   if (section === "olympiad") return <OlympiadStudio />;
   if (section === "olympiad-case") return <OlympiadCase />;
   if (section === "guides")
@@ -430,52 +414,6 @@ export function LearningTools({ section }: { section: string }) {
         <h1>Study guides</h1>
         <div className="panel a-section">
           <h2>Coming soon</h2>
-        </div>
-      </div>
-    );
-  if (section === "flashcards")
-    return (
-      <div className="academy-content">
-        <div className="eyebrow">FOUNDATIONAL CONCEPTS</div>
-        <h1>A quick idea. A stronger connection.</h1>
-        <p>
-          Introductory concept cards. Question-bank explanations remain
-          available after grading.
-        </p>
-        <button
-          type="button"
-          className="oe-flashcard panel a-section"
-          aria-label="Flip flashcard"
-          aria-pressed={flipped}
-          onClick={() => setFlipped(!flipped)}
-        >
-          <span className="eyebrow">
-            {flipped ? "EXPLANATION" : "CONCEPT"} · {card + 1} / {cards.length}
-          </span>
-          <h2>{cards[card][flipped ? 1 : 0]}</h2>
-          <small>Click or press Enter to flip</small>
-        </button>
-        <div className="actions">
-          <button
-            type="button"
-            className="btn light"
-            onClick={() => {
-              setCard((card + 2) % 3);
-              setFlipped(false);
-            }}
-          >
-            ← Previous
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              setCard((card + 1) % 3);
-              setFlipped(false);
-            }}
-          >
-            Next →
-          </button>
         </div>
       </div>
     );

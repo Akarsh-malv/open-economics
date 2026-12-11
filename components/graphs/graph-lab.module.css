@@ -730,3 +730,23 @@
   outline: 2px solid #255988;
   outline-offset: 3px;
 }
+
+.lessonGraph {
+  content-visibility: visible;
+  container: graphWorkspace / inline-size;
+  margin-block: 32px;
+}
+
+.lessonGraphHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-bottom: 12px;
+}
+
+.lessonGraphHead h3 {
+  margin: 0;
+  font-weight: 750;
+}

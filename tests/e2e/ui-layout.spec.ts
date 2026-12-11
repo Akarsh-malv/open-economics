@@ -98,7 +98,7 @@ test("course cards use readable full-width titles and aligned actions", async ({
 test("course listings follow the catalogue and lesson links open the supplied content", async ({
   page,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/learn/lessons");
   await expect(page).toHaveURL(/\/courses$/);
@@ -106,21 +106,50 @@ test("course listings follow the catalogue and lesson links open the supplied co
   const courses = [
     [
       "ap-microeconomics",
+      6,
       96,
+      9,
       "Institutions, Property Rights and Economic Choices",
     ],
-    ["ap-macroeconomics", 107, "Introduction to Economic Models"],
-    ["sl-economics", 187, "Institutions, Property Rights and Economic Choices"],
-    ["hl-economics", 257, "Institutions, Property Rights and Economic Choices"],
-    ["a-level-economics", 312, "Positive and Normative Statements"],
+    ["ap-macroeconomics", 6, 107, 8, "Introduction to Economic Models"],
+    [
+      "sl-economics",
+      4,
+      187,
+      7,
+      "Institutions, Property Rights and Economic Choices",
+    ],
+    [
+      "hl-economics",
+      4,
+      257,
+      7,
+      "Institutions, Property Rights and Economic Choices",
+    ],
+    ["a-level-economics", 11, 312, 11, "Positive and Normative Statements"],
   ] as const;
-  for (const [slug, count, first] of courses) {
+  for (const [
+    slug,
+    unitCount,
+    lessonCount,
+    firstUnitLength,
+    first,
+  ] of courses) {
     await page.goto(`/course/${slug}`);
-    const lessons = page
-      .getByRole("region", { name: "Course lessons" })
+    const units = page
+      .getByRole("navigation", { name: "Course units" })
       .getByRole("link");
-    await expect(lessons).toHaveCount(count);
-    await expect(lessons.first()).toHaveText(first);
+    await expect(units).toHaveCount(unitCount);
+    await expect(
+      page.getByRole("progressbar", { name: "Course progress" }),
+    ).toHaveJSProperty("max", lessonCount);
+    await units.first().click();
+    await expect(page).toHaveURL(new RegExp(`/course/${slug}/units/1$`));
+    const unit = page.getByRole("region", { name: "Unit lessons" });
+    const lessons = unit.getByRole("link");
+    await expect(lessons).toHaveCount(firstUnitLength);
+    await expect(lessons.first()).toContainText(first);
+    await expect(unit.getByRole("button")).toHaveCount(0);
     await expect(
       lessons.filter({
         hasText: "Resource Allocation in Different Economic Systems",
@@ -128,20 +157,93 @@ test("course listings follow the catalogue and lesson links open the supplied co
     ).toHaveCount(0);
   }
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/course/ap-microeconomics");
+  const units = await page
+    .getByRole("navigation", { name: "Course units" })
+    .boundingBox();
+  const summary = await page
+    .getByRole("region", { name: "AP Microeconomics" })
+    .boundingBox();
+  expect(units!.x + units!.width).toBeLessThan(summary!.x);
+  await expect(page.locator("main img")).toHaveCount(0);
+  await expect(
+    page.getByRole("complementary", { name: "Academy navigation" }),
+  ).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(
+    page.getByRole("navigation", { name: "Course units" }),
+  ).toHaveCSS("background-color", "rgb(245, 248, 250)");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole("navigation", { name: "Course units" })
+    .getByRole("link")
+    .first()
+    .click();
+  await expect(
+    page.getByRole("progressbar", { name: "Unit progress" }),
+  ).toHaveJSProperty("value", 0);
   await page
     .getByRole("link", {
-      name: "Institutions, Property Rights and Economic Choices",
+      name: /Institutions, Property Rights and Economic Choices/,
     })
     .click();
   await expect(
     page.getByRole("heading", { name: /Rules behind economic choices/ }),
   ).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(
+    /institutions-property-rights-and-economic-choices\/1$/,
+  );
+  await expect(page.getByText("Page 1 of 3", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: /Property rights and the incentive to invest/,
+    }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "Next page" }).click();
+  await expect(page).toHaveURL(
+    /institutions-property-rights-and-economic-choices\/2$/,
+  );
+  await expect(
+    page.getByRole("heading", {
+      name: /Property rights and the incentive to invest/,
+    }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Previous page" }).click();
+  await expect(page.getByText("Page 1 of 3", { exact: true })).toBeVisible();
+  await page.getByText("All pages", { exact: true }).click();
+  await page.getByRole("link", { name: /Enforcement, exchange/ }).click();
+  await expect(page.getByText("Page 3 of 3", { exact: true })).toBeVisible();
+  const complete = page.getByRole("button", { name: "Mark lesson complete" });
+  await complete.click();
+  await expect(
+    page.getByRole("button", { name: /Lesson marked complete/ }),
+  ).toHaveAttribute("aria-pressed", "true");
   await page
-    .getByRole("link", {
-      name: "Next lesson - Introduction to Economic Models",
-    })
+    .getByRole("navigation", { name: "Lesson breadcrumb" })
+    .getByRole("link", { name: "Unit 1" })
     .click();
+  const unitProgress = page.getByRole("progressbar", { name: "Unit progress" });
+  await expect(unitProgress).toHaveJSProperty("value", 1);
+  await expect(unitProgress).toHaveJSProperty("max", 9);
+  await expect(page.getByText("11% complete")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Unit lessons" })
+      .getByRole("link")
+      .first(),
+  ).toContainText("Complete");
+  await page
+    .getByRole("link", { name: "AP Microeconomics", exact: true })
+    .click();
+  await expect(
+    page.getByRole("progressbar", { name: "Course progress" }),
+  ).toHaveJSProperty("value", 1);
+  await page.goto(
+    "/course/ap-microeconomics/institutions-property-rights-and-economic-choices/3",
+  );
+
+  await page.getByRole("link", { name: "Next lesson" }).click();
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -150,10 +252,54 @@ test("course listings follow the catalogue and lesson links open the supplied co
   ).toBeVisible();
 
   await page.goto("/course/ap-microeconomics/demand-and-the-demand-curve");
+  const intro = page.getByText(
+    /You are deciding whether to buy a concert ticket/,
+  );
+  await expect(intro).toBeVisible();
+  const pageHeading = page.getByRole("heading", {
+    name: "What Demand Means",
+    exact: true,
+  });
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const bodySize = await intro.evaluate((paragraph) =>
+      parseFloat(getComputedStyle(paragraph).fontSize),
+    );
+    const headingSize = await pageHeading.evaluate((heading) =>
+      parseFloat(getComputedStyle(heading).fontSize),
+    );
+    expect(bodySize).toBeCloseTo(width === 390 ? 16 : 17.8, 1);
+    expect(headingSize / bodySize).toBeCloseTo(1.625, 2);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByText("All pages", { exact: true }).click();
+  await page
+    .getByRole("link", { name: "Page 3 Demand Schedules and Demand Curves" })
+    .click();
+  const table = page.locator("article table").first();
+  await expect(table).toBeAttached();
+  expect(
+    await table
+      .locator("td")
+      .first()
+      .evaluate((cell) => parseFloat(getComputedStyle(cell).fontSize)),
+  ).toBe(15);
+  await page.getByRole("link", { name: "Next page" }).click();
+  const model = page.getByRole("region", {
+    name: "Interactive graph: Change in Demand",
+  });
   await expect(
-    page.getByText(/You are deciding whether to buy a concert ticket/),
+    model.locator('[data-graph-diagram] svg[role="img"]'),
   ).toBeVisible();
-  await expect(page.locator("article table").first()).toBeAttached();
+  const slider = model.getByRole("slider").first();
+  const initial = await slider.inputValue();
+  await slider.press("ArrowRight");
+  await expect(slider).not.toHaveValue(initial);
+  await model.getByRole("button", { name: "Reset" }).click();
+  await expect(slider).toHaveValue(initial);
+  await expect(
+    model.getByRole("link", { name: "Open in Graph Lab" }),
+  ).toHaveAttribute("href", "/graphs/change-in-demand");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

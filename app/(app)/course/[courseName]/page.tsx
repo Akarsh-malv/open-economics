@@ -8,6 +8,8 @@ import {
   buildPublicMetadata,
   getCourseSocialImage,
 } from "@/lib/seo";
+import styles from "./_components/curriculum-navigation.module.css";
+import { CourseProgress } from "./_components/curriculum-progress";
 
 export function generateStaticParams() {
   return curriculumCourses.map((course) => ({ courseName: course.slug }));
@@ -42,35 +44,58 @@ export default async function CoursePage({ params }: Args) {
   const { course, chapters, lessons } = pathway;
 
   return (
-    <div className="academy-content">
+    <div className={`academy-content ${styles.page} ${styles.overviewPage}`}>
       <Link href="/courses" className="text-link">
         All courses
       </Link>
-      <h1>{course.title}</h1>
-      <p>{course.description}</p>
-      <p>{lessons.length} lessons</p>
-      <section className="a-section" aria-label="Course lessons">
-        {chapters.map(({ number, chapter, lessons }) => (
-          <section key={chapter.id} className="panel mb-4">
-            <h2>
-              {number}. {chapter.title}
-            </h2>
-            <ul className="m-0 list-none p-0">
-              {lessons.map((lesson) => (
-                <li key={lesson.id}>
-                  <Link
-                    href={`/course/${courseName}/${lesson.slug}`}
-                    prefetch={false}
-                    className="lesson-row"
-                  >
-                    <span>{lesson.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </section>
+      <div className={styles.overview}>
+        <section
+          className={styles.courseSummary}
+          aria-labelledby="course-title"
+        >
+          <h1 id="course-title">{course.title}</h1>
+          <p>{course.description}</p>
+          {chapters[0] && (
+            <Link
+              className="btn"
+              href={`/course/${courseName}/units/${chapters[0].number}`}
+            >
+              Start with Unit {chapters[0].number}
+            </Link>
+          )}
+          <div className={styles.courseFacts}>
+            <span>{chapters.length} units</span>
+            <span>{lessons.length} lessons</span>
+          </div>
+          <CourseProgress
+            course={courseName}
+            lessons={lessons.map((lesson) => lesson.slug)}
+          />
+        </section>
+
+        <nav className={styles.units} aria-label="Course units">
+          <h2>Units</h2>
+          <ol>
+            {chapters.map(({ number, chapter, lessons }) => (
+              <li key={chapter.id}>
+                <Link
+                  href={`/course/${courseName}/units/${number}`}
+                  className={styles.unitLink}
+                >
+                  <span className="sr-only">Unit {number}</span>
+                  <span className={styles.unitNumber} aria-hidden="true">
+                    {String(number).padStart(2, "0")}
+                  </span>
+                  <span className={styles.unitCopy}>
+                    <strong>{chapter.title}</strong>
+                    <small>{lessons.length} lessons</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
     </div>
   );
 }

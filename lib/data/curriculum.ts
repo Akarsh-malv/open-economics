@@ -4,7 +4,11 @@ import type { Chapter, Course, Lesson } from "@/types/payload-types";
 import pathways from "./curriculum/pathways.json";
 import { mockCourses } from "./mock-courses";
 
-type CurriculumLesson = Lesson & { source: string };
+type CurriculumLesson = Lesson & {
+  source: string;
+  slug: string;
+  readingTimeSeconds: number;
+};
 
 const importedAt = "2026-12-08T00:00:00.000Z";
 

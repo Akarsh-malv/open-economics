@@ -2,8 +2,6 @@
 import { ArrowLeft, ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CustomDiagram } from "@/components/graphs/custom-diagrams";
-import { GraphCanvas } from "@/components/graphs/graph-canvas";
 import { GraphControls } from "@/components/graphs/graph-controls";
 import {
   allGraphDefinitions,
@@ -15,8 +13,8 @@ import {
   defaultControlValues,
   type ScenarioPreset,
 } from "@/lib/graphs/engine";
-import { cn } from "@/lib/ui";
 import styles from "./graph-lab.module.css";
+import { GraphStage } from "./graph-stage";
 export function GraphLab({ initialGraphId }: { initialGraphId: string }) {
   const [selectedId, setSelectedId] = useState(initialGraphId);
   const [search, setSearch] = useState("");
@@ -191,57 +189,14 @@ export function GraphLab({ initialGraphId }: { initialGraphId: string }) {
           </header>
           <div className={styles.workArea}>
             <div className={styles.diagram} data-graph-diagram>
-              <div className={styles.stage}>
-                <div className={styles.stageHead}>
-                  <span className={styles.statusDot} aria-hidden="true" />
-                  Interactive model
-                  <span className={styles.stageHint}>
-                    Adjust the controls to explore
-                  </span>
-                </div>
-                {computed ? (
-                  <div
-                    className={cn(
-                      styles.scenes,
-                      computed.scenes.length > 1 && styles.paired,
-                    )}
-                  >
-                    {computed.scenes.map((scene, index) => (
-                      <div
-                        key={scene.caption ?? `scene-${index}`}
-                        className={styles.scene}
-                      >
-                        <GraphCanvas
-                          scene={scene}
-                          graphId={`${definition.id}-${index}`}
-                          showLabels={showLabels}
-                          showEquilibrium={showEquilibrium}
-                          showRegions={showRegions}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                ) : definition.custom ? (
-                  <div data-graph-custom className={styles.custom}>
-                    <CustomDiagram kind={definition.custom} values={values} />
-                  </div>
-                ) : null}
-                {computed?.readouts && computed.readouts.length > 0 && (
-                  <div className={styles.telemetry} aria-live="polite">
-                    {computed.readouts.map((readout) => (
-                      <span key={readout.label}>
-                        {readout.label}: <strong>{readout.value}</strong>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {computed && (
-                <div className={styles.explanation}>
-                  <h3>What changed?</h3>
-                  <p>{computed.explanation}</p>
-                </div>
-              )}
+              <GraphStage
+                definition={definition}
+                values={values}
+                computed={computed}
+                showLabels={showLabels}
+                showEquilibrium={showEquilibrium}
+                showRegions={showRegions}
+              />
               {definition.details && (
                 <div className={styles.detailList}>
                   {definition.details.interpretation && (

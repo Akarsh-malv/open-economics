@@ -10,7 +10,6 @@ const titles: Record<string, string> = {
   explore: "Explore economics",
   olympiad: "Olympiad Studio",
   "olympiad-case": "Case analysis",
-  flashcards: "Flashcards",
   guides: "Study guides",
   tests: "Practice tests",
 };
