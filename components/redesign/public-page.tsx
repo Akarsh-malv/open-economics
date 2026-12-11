@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import blueprint from "@/lib/redesign/blueprint.json";
-import { impactMetrics } from "@/lib/redesign/impact";
+import { learnerCount, viewCount } from "@/lib/redesign/impact";
 import { FooterExtras, FooterSocials } from "./footer-extras";
 import { HeroViews } from "./hero-views";
 import styles from "./home-impact.module.css";
@@ -252,12 +252,12 @@ function HomePage() {
             </h1>
             <p>Economic understanding should be within everyone’s reach.</p>
             <section className={styles.metrics} aria-label="Our impact">
-              {impactMetrics.map((metric) => (
-                <div key={metric.label}>
-                  <strong>{metric.value}</strong>
-                  <span>{metric.caption}</span>
-                </div>
-              ))}
+              <span>
+                <strong>{learnerCount}</strong> users
+              </span>
+              <span>
+                <strong>{viewCount}</strong> views
+              </span>
             </section>
             <Link href="/impact" className="oe-home-impact-link">
               Read our impact report <span aria-hidden="true">→</span>
